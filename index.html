@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เรียนรู้เรื่อง IP Address &amp; Subnet Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 38%),
+                 radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.14), transparent 36%),
+                 radial-gradient(circle at 50% 90%, rgba(129, 140, 248, 0.12), transparent 45%);
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #0f172a;
+      --card-2: #080d1a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --accent-3: #818cf8;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-hover: rgba(56, 189, 248, 0.5);
+      --shadow: 0 18px 45px rgba(2, 6, 23, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.7;
+      padding: 20px 16px 64px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* Hero Header */
+    header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.72));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.14), transparent 40%, rgba(52, 211, 153, 0.1));
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      max-width: 740px;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-pill {
+      background: rgba(8, 13, 26, 0.72);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    /* Section Titles */
+    .section-header {
+      margin: 34px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      color: var(--text);
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.65);
+    }
+
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .card p, .card li {
+      color: #e2e8f0;
+      font-size: 0.93rem;
+    }
+
+    .card ul {
+      padding-left: 18px;
+    }
+
+    .card li {
+      margin-bottom: 7px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--card-2);
+      color: var(--accent-2);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.86em;
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+
+    /* Info Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    tr:last-child th, tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      background: rgba(8, 13, 26, 0.8);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Tool Section */
+    .tool-section {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .tool-section h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .tool-desc {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: "JetBrains Mono", monospace;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    button {
+      align-self: end;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #06121e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-family: "Noto Sans Thai", sans-serif;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .preset-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .preset-btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      font-weight: 500;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .error {
+      color: #fca5a5;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+
+    .result-table th {
+      color: var(--muted);
+      width: 34%;
+      font-weight: 500;
+    }
+
+    .result-table td {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .bit-net {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bit-host {
+      color: var(--accent-2);
+    }
+
+    .bit-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .copy-btn {
+      margin-left: 10px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .tag.secondary {
+      background: rgba(129, 140, 248, 0.14);
+      color: #a5b4fc;
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    /* CLI Box */
+    .cli-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .cli-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .cli-box h4 {
+      color: var(--accent-3);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .cli-cmd {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--accent-2);
+      font-size: 0.88rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .cli-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>IP Explorer</span>
+      </a>
+      <div class="nav-links">
+        <a href="#basics">พื้นฐาน IP</a>
+        <a href="#classes">Class A–E</a>
+        <a href="#advanced">เนื้อหาเพิ่มเติม</a>
+        <a href="#calculator">เครื่องมือคำนวณ</a>
+        <a href="#commands">คำสั่งเช็ก IP</a>
+      </div>
+    </nav>
+
+    <header>
+      <span class="badge">● COMPUTER NETWORKING</span>
+      <h1>IP Address &amp; Subnet Explorer</h1>
+      <p class="subtitle">
+        คู่มือเรียนรู้หมายเลขประจำตัวของอุปกรณ์บนเครือข่าย (Internet Protocol Address) ตั้งแต่พื้นฐาน IPv4 / IPv6,
+        การแบ่งคลาส, VLSM, การทำงานของ NAT ไปจนถึงเครื่องมือคำนวณ Subnet Mask แบบเรียลไทม์
+      </p>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>IPv4</strong> 32-bit (~4.3 พันล้าน)</div>
+        <div class="stat-pill"><strong>IPv6</strong> 128-bit (Hexadecimal)</div>
+        <div class="stat-pill"><strong>CIDR</strong> /8 – /32</div>
+      </div>
+    </header>
+
+    <div class="section-header" id="basics">
+      <h2>พื้นฐาน IP Address</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-icon">01</div>
+        <h3>IPv4 vs IPv6</h3>
+        <ul>
+          <li><strong>IPv4:</strong> ขนาด 32 บิต แบ่งเป็น 4 ชุด (Octet) ค่า 0–255 เช่น <code>192.168.1.10</code> รองรับได้ประมาณ 4.3 พันล้านแอดเดรส</li>
+          <li><strong>IPv6:</strong> ขนาด 128 บิต เขียนเป็นเลขฐานสิบหก 8 กลุ่ม คั่นด้วย <code>:</code> เช่น <code>2001:db8::1</code> แก้ปัญหา IPv4 ไม่พอใช้</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">02</div>
+        <h3>Public vs Private IP</h3>
+        <ul>
+          <li><strong>Public IP:</strong> ใช้ติดต่อกันบนอินเทอร์เน็ตสาธารณะ ต้องไม่ซ้ำกันในโลกอินเทอร์เน็ต</li>
+          <li><strong>Private IP:</strong> ใช้ภายในองค์กรหรือบ้าน (RFC 1918): <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">03</div>
+        <h3>IP พิเศษที่พบบ่อย</h3>
+        <ul>
+          <li><strong>Loopback:</strong> <code>127.0.0.1</code> (<code>localhost</code>) ใช้ทดสอบเครื่องตัวเอง</li>
+          <li><strong>APIPA / Link-Local:</strong> <code>169.254.0.0/16</code> เมื่ออุปกรณ์ขอ DHCP ไม่สำเร็จ</li>
+          <li><strong>Network &amp; Broadcast:</strong> บิต Host เป็น 0 ทั้งหมดคือ Network ID และเป็น 1 ทั้งหมดคือ Broadcast</li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="section-header" id="classes">
+      <h2>ตารางสรุป Classful Addressing (Class A–E)</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>ช่วง Octet แรก</th>
+            <th>Default Subnet Mask</th>
+            <th>การใช้งานหลัก</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Class A</strong></td>
+            <td><code>1 – 126</code></td>
+            <td><code>255.0.0.0 (/8)</code></td>
+            <td>เครือข่ายขนาดใหญ่มาก (รองรับ ~16.7 ล้าน Hosts/วง)</td>
+          </tr>
+          <tr>
+            <td><strong>Class B</strong></td>
+            <td><code>128 – 191</code></td>
+            <td><code>255.255.0.0 (/16)</code></td>
+            <td>องค์กรขนาดกลาง–ใหญ่ (รองรับ 65,534 Hosts/วง)</td>
+          </tr>
+          <tr>
+            <td><strong>Class C</strong></td>
+            <td><code>192 – 223</code></td>
+            <td><code>255.255.255.0 (/24)</code></td>
+            <td>เครือข่ายขนาดเล็ก บ้าน/สำนักงาน (254 Hosts/วง)</td>
+          </tr>
+          <tr>
+            <td><strong>Class D</strong></td>
+            <td><code>224 – 239</code></td>
+            <td>-</td>
+            <td>Multicast (ส่งข้อมูลแบบกลุ่ม เช่น Streaming / Routing Protocol)</td>
+          </tr>
+          <tr>
+            <td><strong>Class E</strong></td>
+            <td><code>240 – 255</code></td>
+            <td>-</td>
+            <td>สำรองไว้สำหรับการวิจัยและทดลอง</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-header" id="advanced">
+      <h2>เนื้อหาเพิ่มเติมที่ควรรู้</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-icon">04</div>
+        <h3>Static IP vs Dynamic IP (DHCP)</h3>
+        <ul>
+          <li><strong>Static IP:</strong> กำหนดค่า IP คงที่ด้วยตนเอง เหมาะกับ Server, Router, Printer หรือกล้องวงจรปิด</li>
+          <li><strong>Dynamic IP:</strong> รับค่า IP อัตโนมัติจาก DHCP Server เหมาะกับเครื่องผู้ใช้ทั่วไป เช่น PC และมือถือ</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">05</div>
+        <h3>VLSM &amp; สูตรคำนวณ Host</h3>
+        <ul>
+          <li><strong>สูตร Usable Hosts:</strong> <code>2^h - 2</code> (เมื่อ <code>h</code> คือจำนวนบิตของฝั่ง Host ลบออก 2 คือ Network ID และ Broadcast)</li>
+          <li><strong>VLSM:</strong> การแบ่ง Subnet ขนาดต่างกันตามจำนวนเครื่องจริงในแต่ละแผนก เพื่อลดการเสีย IP ทิ้ง</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">06</div>
+        <h3>Default Gateway &amp; NAT</h3>
+        <ul>
+          <li><strong>Default Gateway:</strong> ทางออกหลัก (ปกติคือขา Router) เมื่อต้องส่งข้อมูลข้ามไปนอกวง LAN เดียวกัน</li>
+          <li><strong>NAT / PAT:</strong> แปลง Private IP หลายเครื่องภายในบ้าน/องค์กร ให้ใช้ Public IP เดียวออกอินเทอร์เน็ตได้</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="tool-section" id="calculator">
+      <h2>เครื่องมือคำนวณ IPv4 Subnet &amp; Binary</h2>
+      <p class="tool-desc">
+        กรอก IPv4 และเลือก Prefix Length (/CIDR) เพื่อดู Subnet Mask, Network ID, Broadcast Address, ช่วง Host และเลขฐานสองที่แยกสี Network/Host Bits
+      </p>
+
+      <div class="controls">
+        <div>
+          <label for="ipInput">IPv4 Address</label>
+          <input id="ipInput" type="text" value="192.168.10.25" placeholder="เช่น 192.168.10.25" />
+        </div>
+        <div>
+          <label for="cidrSelect">CIDR Prefix</label>
+          <select id="cidrSelect"></select>
+        </div>
+        <button id="calcBtn" type="button">คำนวณ</button>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label">ตัวอย่างด่วน:</span>
+        <button class="preset-btn" type="button" data-ip="192.168.1.10" data-cidr="24">192.168.1.10/24</button>
+        <button class="preset-btn" type="button" data-ip="172.16.40.5" data-cidr="20">172.16.40.5/20</button>
+        <button class="preset-btn" type="button" data-ip="10.0.5.130" data-cidr="26">10.0.5.130/26</button>
+        <button class="preset-btn" type="button" data-ip="127.0.0.1" data-cidr="8">127.0.0.1/8</button>
+      </div>
+
+      <div id="errorMsg" class="error"></div>
+
+      <div class="table-wrap" style="margin-bottom: 12px;">
+        <table class="result-table">
+          <tbody>
+            <tr>
+              <th>IP Address</th>
+              <td id="outIp">-</td>
+            </tr>
+            <tr>
+              <th>Subnet Mask</th>
+              <td id="outMask">-</td>
+            </tr>
+            <tr>
+              <th>Network Address</th>
+              <td><span id="outNet">-</span><button class="copy-btn" type="button" data-target="outNet">Copy</button></td>
+            </tr>
+            <tr>
+              <th>Broadcast Address</th>
+              <td><span id="outBroad">-</span><button class="copy-btn" type="button" data-target="outBroad">Copy</button></td>
+            </tr>
+            <tr>
+              <th>Usable Host Range</th>
+              <td id="outRange">-</td>
+            </tr>
+            <tr>
+              <th>จำนวน Usable Hosts</th>
+              <td id="outHosts">-</td>
+            </tr>
+            <tr>
+              <th>IP แบบ Binary (32-bit)</th>
+              <td id="outBin">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bit-legend">
+        <span><i class="legend-dot" style="background: var(--accent);"></i>Network Bits</span>
+        <span><i class="legend-dot" style="background: var(--accent-2);"></i>Host Bits</span>
+      </div>
+
+      <div id="scopeTags" class="tag-row"></div>
+    </section>
+
+    <div class="section-header" id="commands">
+      <h2>คำสั่งตรวจสอบ IP บนเครื่อง</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="cli-grid">
+      <div class="cli-box">
+        <h4>Windows (CMD / PowerShell)</h4>
+        <span class="cli-cmd">ipconfig /all</span>
+        <p class="cli-note">ดู IP Address, Subnet Mask, Default Gateway และ DNS ของการ์ดแลน</p>
+      </div>
+      <div class="cli-box">
+        <h4>Linux / Ubuntu</h4>
+        <span class="cli-cmd">ip a</span>
+        <p class="cli-note">แสดงรายการ Network Interface และ IPv4/IPv6 ที่ใช้งานอยู่</p>
+      </div>
+      <div class="cli-box">
+        <h4>ทดสอบการเชื่อมต่อ</h4>
+        <span class="cli-cmd">ping 8.8.8.8</span>
+        <p class="cli-note">ส่งแพ็กเก็ตทดสอบว่าออกไปยังเครือข่ายปลายทางได้หรือไม่</p>
+      </div>
+    </div>
+
+    <footer>
+      สร้างเพื่อการเรียนรู้พื้นฐานระบบเครือข่ายคอมพิวเตอร์ (IPv4 / IPv6 / Subnetting)
+    </footer>
+  </div>
+
+  <script>
+    const cidrSelect = document.getElementById("cidrSelect");
+    const ipInput = document.getElementById("ipInput");
+    const calcBtn = document.getElementById("calcBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    for (let cidr = 8; cidr <= 32; cidr++) {
+      const opt = document.createElement("option");
+      opt.value = cidr;
+      opt.textContent = `/${cidr}`;
+      if (cidr === 24) opt.selected = true;
+      cidrSelect.appendChild(opt);
+    }
+
+    function parseIpv4(str) {
+      const parts = str.trim().split(".");
+      if (parts.length !== 4) return null;
+      const nums = parts.map((p) => {
+        if (!/^\d+$/.test(p)) return NaN;
+        return Number(p);
+      });
+      if (nums.some((n) => isNaN(n) || n < 0 || n > 255)) return null;
+      return nums;
+    }
+
+    function octetsToUint32(oct) {
+      return (((oct[0] * 256 + oct[1]) * 256 + oct[2]) * 256 + oct[3]) >>> 0;
+    }
+
+    function uint32ToOctets(num) {
+      const u = num >>> 0;
+      return [
+        (u >>> 24) & 255,
+        (u >>> 16) & 255,
+        (u >>> 8) & 255,
+        u & 255
+      ];
+    }
+
+    function formatOctets(oct) {
+      return oct.join(".");
+    }
+
+    function formatColoredBinary(oct, cidr) {
+      const raw = oct.map((n) => n.toString(2).padStart(8, "0")).join("");
+      let html = "";
+      for (let i = 0; i < 32; i++) {
+        const cls = i < cidr ? "bit-net" : "bit-host";
+        html += `<span class="${cls}">${raw[i]}</span>`;
+        if ((i + 1) % 8 === 0 && i !== 31) html += " ";
+      }
+      return html;
+    }
+
+    function getIpClass(firstOctet) {
+      if (firstOctet >= 1 && firstOctet <= 126) return "Class A";
+      if (firstOctet === 127) return "Loopback (Reserved Class A)";
+      if (firstOctet >= 128 && firstOctet <= 191) return "Class B";
+      if (firstOctet >= 192 && firstOctet <= 223) return "Class C";
+      if (firstOctet >= 224 && firstOctet <= 239) return "Class D (Multicast)";
+      return "Class E (Experimental)";
+    }
+
+    function classifyIp(oct) {
+      const tags = [];
+      const [a, b] = oct;
+      if (a === 10) tags.push({ text: "Private (RFC 1918: 10.0.0.0/8)", cls: "tag" });
+      else if (a === 172 && b >= 16 && b <= 31) tags.push({ text: "Private (RFC 1918: 172.16.0.0/12)", cls: "tag" });
+      else if (a === 192 && b === 168) tags.push({ text: "Private (RFC 1918: 192.168.0.0/16)", cls: "tag" });
+      else if (a === 127) tags.push({ text: "Loopback (127.0.0.0/8)", cls: "tag" });
+      else if (a === 169 && b === 254) tags.push({ text: "Link-Local / APIPA (169.254.0.0/16)", cls: "tag" });
+      else tags.push({ text: "Public / Routable IPv4", cls: "tag" });
+
+      tags.push({ text: getIpClass(a), cls: "tag secondary" });
+      return tags;
+    }
+
+    function calculate() {
+      errorMsg.textContent = "";
+      const oct = parseIpv4(ipInput.value);
+      if (!oct) {
+        errorMsg.textContent = "รูปแบบ IPv4 ไม่ถูกต้อง กรุณาใส่ตัวเลข 0–255 จำนวน 4 ชุด คั่นด้วยจุด เช่น 192.168.1.1";
+        return;
+      }
+
+      const cidr = Number(cidrSelect.value);
+      const ipInt = octetsToUint32(oct);
+      const maskInt = cidr === 0 ? 0 : ((0xffffffff << (32 - cidr)) >>> 0);
+      const netInt = (ipInt & maskInt) >>> 0;
+      const broadInt = (netInt | (~maskInt >>> 0)) >>> 0;
+
+      const maskOct = uint32ToOctets(maskInt);
+      const netOct = uint32ToOctets(netInt);
+      const broadOct = uint32ToOctets(broadInt);
+
+      document.getElementById("outIp").textContent = formatOctets(oct);
+      document.getElementById("outMask").textContent = `${formatOctets(maskOct)} (/${cidr})`;
+      document.getElementById("outNet").textContent = formatOctets(netOct);
+      document.getElementById("outBroad").textContent = formatOctets(broadOct);
+
+      if (cidr === 32) {
+        document.getElementById("outRange").textContent = formatOctets(oct);
+        document.getElementById("outHosts").textContent = "1 (Host Route)";
+      } else if (cidr === 31) {
+        document.getElementById("outRange").textContent = `${formatOctets(netOct)} - ${formatOctets(broadOct)}`;
+        document.getElementById("outHosts").textContent = "2 (Point-to-Point)";
+      } else {
+        const firstHost = uint32ToOctets((netInt + 1) >>> 0);
+        const lastHost = uint32ToOctets((broadInt - 1) >>> 0);
+        const usable = Math.max(0, Math.pow(2, 32 - cidr) - 2);
+        document.getElementById("outRange").textContent = `${formatOctets(firstHost)} - ${formatOctets(lastHost)}`;
+        document.getElementById("outHosts").textContent = usable.toLocaleString("en-US");
+      }
+
+      document.getElementById("outBin").innerHTML = formatColoredBinary(oct, cidr);
+
+      const tagContainer = document.getElementById("scopeTags");
+      tagContainer.innerHTML = "";
+      classifyIp(oct).forEach((t) => {
+        const span = document.createElement("span");
+        span.className = t.cls;
+        span.textContent = t.text;
+        tagContainer.appendChild(span);
+      });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ipInput.value = btn.dataset.ip;
+        cidrSelect.value = btn.dataset.cidr;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.target).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const old = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = old), 1200);
+        });
+      });
+    });
+
+    calcBtn.addEventListener("click", calculate);
+    ipInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") calculate();
+    });
+    cidrSelect.addEventListener("change", calculate);
+
+    calculate();
+  </script>
+</body>
+</html>
